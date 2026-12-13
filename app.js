@@ -1,4 +1,5 @@
 'use strict';
+const APP_VERSION = '2026.12.13-4';
 /* Suivi Santé : application locale, toutes les données restent sur l'appareil (IndexedDB). */
 
 // ---------- Référentiels ----------
@@ -63,7 +64,7 @@ const ICONS = {
   right: '<path d="m9 18 6-6-6-6"/>',
   bands: '<path d="M3 6h18M3 12h12M3 18h8"/>',
 };
-const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const icon = n => `<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 // Texte lisible (blanc ou encre) sur une couleur de symptôme
 function onColor(hex) {
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
@@ -644,7 +645,7 @@ function renderSettings(v) {
       <div class="field">${chipsHTML('histChild', S.children.map(c => [c.id, c.name]), S.children.length === 1 ? S.children[0].id : null)}</div>
       <label class="btn block">Choisir le fichier de notes<input type="file" id="st-hist" accept="application/json,.json" class="hidden"></label></div>
     <h2>À propos</h2>
-    <div class="card"><p class="muted">Suivi Santé V1 · aucune donnée envoyée sur Internet.</p>${installHint()}</div>`;
+    <div class="card"><p class="muted">Suivi Santé · version ${APP_VERSION} · aucune donnée envoyée sur Internet.</p>${installHint()}</div>`;
   bindChips(v);
   $$('[data-child]', v).forEach(el => el.onclick = () => openChildForm(child(el.dataset.child)));
   $('#st-addchild').onclick = () => openChildForm();
