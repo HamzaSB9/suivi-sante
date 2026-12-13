@@ -21,14 +21,14 @@ const PERIOD_TYPES = {
   autre:    { label: 'Autre période',    color: '#6e56cf' },
 };
 const MEDICAL_TYPES = {
-  rdv:       { label: 'Rendez-vous',          icon: '🩺' },
-  appel:     { label: 'Appel (15, médecin)',  icon: '📞' },
-  kine:      { label: 'Kiné',                 icon: '🫁' },
-  trt_debut: { label: 'Début de traitement',  icon: '💊' },
-  trt_fin:   { label: 'Fin de traitement',    icon: '⛔' },
-  lait:      { label: 'Changement de lait',   icon: '🍼' },
-  mesure:    { label: 'Taille / poids',       icon: '📏' },
-  note:      { label: 'Note',                 icon: '📝' },
+  rdv:       { label: 'Rendez-vous',          icon: 'steth' },
+  appel:     { label: 'Appel (15, médecin)',  icon: 'phone' },
+  kine:      { label: 'Kiné',                 icon: 'wind' },
+  trt_debut: { label: 'Début de traitement',  icon: 'pill' },
+  trt_fin:   { label: 'Fin de traitement',    icon: 'ban' },
+  lait:      { label: 'Changement de lait',   icon: 'bottle' },
+  mesure:    { label: 'Taille / poids',       icon: 'ruler' },
+  note:      { label: 'Note',                 icon: 'pen' },
 };
 const SLOTS = [
   ['nuit', 'Nuit'], ['reveil', 'Biberon du matin'], ['matin', 'Matinée'], ['midi', 'Déjeuner'],
@@ -48,6 +48,28 @@ const ALLERGENS = [['lait', 'Lait'], ['oeuf', 'Œuf'], ['gluten', 'Gluten'], ['p
 const INTENSITY = [['leger', 'Léger'], ['moyen', 'Moyen'], ['fort', 'Fort']];
 const CHILD_COLORS = ['#3e63dd', '#d6409f', '#12a594', '#f76b15', '#8e4ec6'];
 const label = (list, k) => (list.find(x => x[0] === k) || [k, k])[1];
+
+// ---------- Icônes (SVG, trait unique, style Lucide) ----------
+const ICONS = {
+  steth: '<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 12 0V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 12 0v-4"/><circle cx="20" cy="10" r="2"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  wind: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+  pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  bottle: '<path d="M8 2h8M9 2v2.8a4 4 0 0 1-.7 2.2l-.6.9A4 4 0 0 0 7 10.2V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.8a4 4 0 0 0-.7-2.3l-.6-.9A4 4 0 0 1 15 4.8V2"/><path d="M7 15a6.5 6.5 0 0 1 5 0 6.5 6.5 0 0 0 5 0"/>',
+  ruler: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  left: '<path d="m15 18-6-6 6-6"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
+  bands: '<path d="M3 6h18M3 12h12M3 18h8"/>',
+};
+const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+// Texte lisible (blanc ou encre) sur une couleur de symptôme
+function onColor(hex) {
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+  const L = .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+  return (1.05 / (L + .05)) >= 3 ? '#fff' : '#1c1c1e';
+}
 
 // ---------- Stockage (IndexedDB, une seule clé) ----------
 const DB_NAME = 'suivi-sante', STORE = 'kv';
@@ -123,7 +145,7 @@ function mealText(m) {
 function entryTitle(e) {
   if (e.kind === 'event') return `${EVENT_TYPES[e.type]?.label || e.type}${evCount(e) > 1 ? ' ×' + evCount(e) : ''}`;
   if (e.kind === 'period') return `${PERIOD_TYPES[e.type]?.label || e.type}`;
-  return `${MEDICAL_TYPES[e.type]?.icon || ''} ${MEDICAL_TYPES[e.type]?.label || e.type}${e.title ? ' : ' + e.title : ''}`;
+  return `${MEDICAL_TYPES[e.type]?.label || e.type}${e.title ? ' : ' + e.title : ''}`;
 }
 function entryDetails(e) {
   const d = [];
@@ -155,12 +177,12 @@ function entryColor(e) {
 }
 function entryHTML(e, { showDate = false } = {}) {
   return `<div class="entry" data-id="${e.id}">
-    <div class="chip" style="background:${entryColor(e)}"></div>
+    ${e.kind === 'medical' ? `<div class="chip icon">${icon(MEDICAL_TYPES[e.type]?.icon)}</div>` : `<div class="chip dotw" style="--c:${entryColor(e)}"></div>`}
     <div class="body">
       <div class="t">${esc(entryTitle(e))}${isAlert(e) ? `<span class="alertTag">${e.aspect === 'sang' ? 'SANG' : 'VERT'}</span>` : ''}</div>
       <div class="d">${showDate ? esc(fmtShort(e.date)) + ' · ' : ''}${esc(entryDetails(e))}</div>
       ${e.note ? `<div class="n">${esc(e.note)}</div>` : ''}
-      ${e.photo ? `<img src="${e.photo}" alt="photo">` : ''}
+      ${e.photo ? `<img src="${e.photo}" alt="Photo jointe">` : ''}
     </div></div>`;
 }
 
@@ -179,7 +201,7 @@ function renderChildSwitch() {
   if (!S.children.length) { el.innerHTML = '<b>Suivi Santé</b>'; return; }
   el.innerHTML = S.children.map(c => {
     const on = c.id === cur().id;
-    return `<button class="childPill ${on ? 'active' : ''}" data-id="${c.id}" style="${on ? `background:${c.color};border-color:${c.color}` : `color:${c.color}`}">${esc(c.name)}</button>`;
+    return `<button class="childPill ${on ? 'active' : ''}" data-id="${c.id}" aria-pressed="${on}" style="${on ? `background:${c.color}` : ''}"><i style="background:${c.color}"></i>${esc(c.name)}</button>`;
   }).join('');
   $$('.childPill', el).forEach(b => b.onclick = async () => { S.settings.currentChild = b.dataset.id; await save(); render(); });
 }
@@ -238,28 +260,29 @@ function renderCalendar(v) {
     const counts = {};
     dayEv.filter(e => e.kind === 'event').forEach(e => counts[e.type] = (counts[e.type] || 0) + evCount(e));
     const dots = Object.keys(EVENT_TYPES).filter(t => counts[t]).map(t =>
-      `<span class="dot" style="background:${EVENT_TYPES[t].color}" title="${EVENT_TYPES[t].label}">${counts[t] > 1 ? counts[t] : ''}</span>`).join('');
-    const med = dayEv.filter(e => e.kind === 'medical').map(e => MEDICAL_TYPES[e.type]?.icon || '•').slice(0, 2).join('');
+      `<span class="dot" style="background:${EVENT_TYPES[t].color};color:${onColor(EVENT_TYPES[t].color)}" title="${EVENT_TYPES[t].label}">${counts[t] > 1 ? counts[t] : ''}</span>`).join('');
+    const med = [...new Set(dayEv.filter(e => e.kind === 'medical').map(e => MEDICAL_TYPES[e.type]?.icon || 'steth'))].slice(0, 2).map(icon).join('');
     const bands = periods.filter(p => periodCovers(p, ds)).slice(0, 3).map(p => `<div class="band" style="background:${PERIOD_TYPES[p.type]?.color}"></div>`).join('');
-    cells.push(`<div class="calCell ${d.getMonth() !== m - 1 ? 'other' : ''} ${ds === today() ? 'today' : ''} ${dayEv.some(isAlert) ? 'alert' : ''}" data-day="${ds}">
+    cells.push(`<div class="calCell ${d.getMonth() !== m - 1 ? 'other' : ''} ${ds === today() ? 'today' : ''} ${dayEv.some(isAlert) ? 'alert' : ''}" data-day="${ds}" role="button" aria-label="${fmtDay(ds)}">
       <span class="dn">${d.getDate()}</span>${med ? `<span class="med">${med}</span>` : ''}<div class="dots">${dots}</div><div class="bands">${bands}</div></div>`);
   }
   const st = monthStats(c.id, calMonth);
   const prevYm = ymd(new Date(y, m - 2, 1)).slice(0, 7);
   const pst = monthStats(c.id, prevYm);
-  const delta = (a, b) => { if (!b && !a) return ''; const d = a - b; if (!d) return '<small>= mois préc.</small>'; return `<small class="delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${d} vs mois préc.</small>`; };
+  const delta = (a, b) => { if (!b && !a) return '<small class="delta"></small>'; const d = a - b; if (!d) return '<small class="delta">comme le mois préc.</small>'; return `<small class="delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : '−'}${Math.abs(d)} vs mois préc.</small>`; };
   const usedEv = new Set(es.filter(e => e.kind === 'event').map(e => e.type));
   const usedP = new Set(periods.map(p => p.type));
   v.innerHTML = `${installHint()}${backupHint()}
-    <div class="calHead"><button id="cal-prev">‹</button><h2>${first.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</h2><button id="cal-next">›</button></div>
+    <div class="calHead"><h2>${first.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</h2><button id="cal-prev" aria-label="Mois précédent">${icon('left')}</button><button id="cal-next" aria-label="Mois suivant">${icon('right')}</button></div>
     <div class="calGrid">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<div class="calDow">${x}</div>`).join('')}${cells.join('')}</div>
     <div class="legend">${Object.entries(EVENT_TYPES).filter(([k]) => usedEv.has(k)).map(([, t]) => `<span><i style="background:${t.color}"></i>${t.label}</span>`).join('')}
       ${Object.entries(PERIOD_TYPES).filter(([k]) => usedP.has(k)).map(([, t]) => `<span><i class="bar" style="background:${t.color}"></i>${t.label}</span>`).join('')}
-      ${es.some(e => e.kind === 'medical') ? '<span>🩺📞💊🍼 médical</span>' : ''}</div>
-    <div class="stats">
-      <div class="stat"><b>${st.vomis}</b><small>vomis</small><br>${delta(st.vomis, pst.vomis)}</div>
-      <div class="stat"><b>${st.days}</b><small>jours avec symptômes</small><br>${delta(st.days, pst.days)}</div>
-      <div class="stat"><b>${st.total}</b><small>événements</small><br>${delta(st.total, pst.total)}</div>
+      ${es.some(e => e.kind === 'medical') ? `<span>${icon('steth')}Médical</span>` : ''}</div>
+    <div class="listHead">Bilan du mois</div>
+    <div class="card statList">
+      <div class="statRow"><span>Vomis</span><b>${st.vomis}</b>${delta(st.vomis, pst.vomis)}</div>
+      <div class="statRow"><span>Jours avec symptômes</span><b>${st.days}</b>${delta(st.days, pst.days)}</div>
+      <div class="statRow"><span>Événements</span><b>${st.total}</b>${delta(st.total, pst.total)}</div>
     </div>`;
   bindBackupHint();
   $('#cal-prev').onclick = () => { calMonth = ymd(new Date(y, m - 2, 1)).slice(0, 7); render(); };
@@ -275,10 +298,10 @@ function openDay(day) {
   const periods = es.filter(e => e.kind === 'period' && periodCovers(e, day));
   const others = S.children.filter(o => o.id !== c.id).map(o => ({ o, n: entriesOf(o.id).filter(e => e.date === day && e.kind !== 'period').length })).filter(x => x.n);
   openSheet(fmtDay(day), `
-    ${periods.length ? `<div class="card"><div class="flabel">Périodes en cours</div>${periods.map(p => `<span class="periodTag" data-id="${p.id}" style="background:${PERIOD_TYPES[p.type]?.color}">${esc(PERIOD_TYPES[p.type]?.label)} · ${esc(entryDetails(p))}</span>`).join('')}</div>` : ''}
-    <div class="card">${dayEntries.length ? dayEntries.map(e => entryHTML(e)).join('') : '<p class="muted">Rien de noté ce jour.</p>'}</div>
+    ${periods.length ? `<div class="flabel">Périodes en cours</div><div class="card" style="padding:10px 12px">${periods.map(p => `<span class="periodTag" data-id="${p.id}" style="background:${PERIOD_TYPES[p.type]?.color}">${esc(PERIOD_TYPES[p.type]?.label)} · ${esc(entryDetails(p))}</span>`).join('')}</div>` : ''}
+    <div class="card">${dayEntries.length ? dayEntries.map(e => entryHTML(e)).join('') : '<p class="muted">Rien de noté ce jour. Un jour sans saisie compte comme un jour sans souci.</p>'}</div>
     ${others.map(x => `<div class="banner info">Aussi ce jour : <a href="#" data-other="${x.o.id}">${esc(x.o.name)}, ${x.n} saisie${x.n > 1 ? 's' : ''}</a></div>`).join('')}
-    <div class="flabel">Ajouter à cette date</div>
+    <div class="flabel" style="margin-top:20px">Ajouter à cette date</div>
     ${quickGridHTML()}`, null, sh => {
     $$('.entry, .periodTag', sh).forEach(el => el.onclick = () => openEntryForm(S.entries.find(e => e.id === el.dataset.id)));
     $$('[data-other]', sh).forEach(a => a.onclick = async ev => { ev.preventDefault(); S.settings.currentChild = a.dataset.other; await save(); closeSheet(); render(); openDay(day); });
@@ -289,9 +312,9 @@ function openDay(day) {
 // ---------- Saisie rapide ----------
 function quickGridHTML() {
   return `<div class="quickGrid">
-    ${['vomi', 'regurg', 'hautcoeur', 'toux', 'selles', 'gaz', 'fievre', 'autre'].map(t => `<button class="quickBtn" data-ev="${t}" style="background:${EVENT_TYPES[t].color}">${EVENT_TYPES[t].label}</button>`).join('')}
-    <button class="quickBtn" data-kind="period" style="background:#5b5b66">Période<small>encombré, gastro, dents…</small></button>
-    <button class="quickBtn" data-kind="medical" style="background:#2b2b33">Médical<small>RDV, appel, traitement, lait…</small></button>
+    ${['vomi', 'regurg', 'hautcoeur', 'toux', 'selles', 'gaz', 'fievre', 'autre'].map(t => `<button class="quickBtn" data-ev="${t}" style="--c:${EVENT_TYPES[t].color}"><span class="sw"></span><span class="lbl">${EVENT_TYPES[t].label.replace(/-/g, '\u2011')}</span></button>`).join('')}
+    <button class="quickBtn neutral" data-kind="period"><span class="sw">${icon('bands')}</span><span class="lbl">Période<small>encombré, gastro, dents…</small></span></button>
+    <button class="quickBtn neutral" data-kind="medical"><span class="sw">${icon('steth')}</span><span class="lbl">Médical<small>RDV, appel, traitement, lait…</small></span></button>
   </div>`;
 }
 function bindQuickGrid(sh, day) {
@@ -306,7 +329,7 @@ function openQuickAdd() {
 // ---------- Feuille (plein écran) ----------
 function openSheet(title, body, onSave, after) {
   const sh = $('#sheet');
-  sh.innerHTML = `<div class="sheetBar"><button class="btn" id="sh-close">Fermer</button><h2>${esc(title)}</h2>${onSave ? '<button class="btn primary" id="sh-save">Enregistrer</button>' : '<span style="width:70px"></span>'}</div><div class="sheetBody">${body}</div>`;
+  sh.innerHTML = `<div class="sheetBar"><button class="btn text" id="sh-close">Fermer</button><h2>${esc(title)}</h2>${onSave ? '<button class="btn text strong" id="sh-save">Enregistrer</button>' : '<span></span>'}</div><div class="sheetBody">${body}</div>`;
   sh.classList.remove('hidden'); sh.scrollTop = 0; document.body.style.overflow = 'hidden';
   $('#sh-close').onclick = closeSheet;
   if (onSave) $('#sh-save').onclick = onSave;
@@ -348,7 +371,7 @@ function openEntryForm(entry, preset = {}) {
   const childChips = S.children.length > 1 ? `<div class="field"><span class="flabel">Enfant</span>${chipsHTML('child', S.children.map(c => [c.id, c.name]), e.childId)}</div>` : '';
   const whenHTML = `<div class="field"><span class="flabel">Quand</span>
       <div class="two"><input type="date" id="f-date" value="${e.date}"><input type="time" id="f-time" value="${e.time || ''}"></div>
-      <div class="muted" style="margin:6px 0">Sans heure précise, choisissez un moment :</div>
+      <div class="hint">Sans heure précise, choisissez un moment :</div>
       ${chipsHTML('slot', SLOTS, e.slot)}</div>`;
   let body = childChips;
   if (e.kind === 'event') {
@@ -381,7 +404,7 @@ function openEntryForm(entry, preset = {}) {
       <div class="field"><span class="flabel">Fin (vide = en cours)</span><input type="date" id="f-end" value="${e.end || ''}"></div></div>
       <div class="field"><span class="flabel">Intensité</span>${chipsHTML('intensity', INTENSITY, e.intensity)}</div>`;
   } else {
-    body += `<div class="field"><span class="flabel">Type</span>${chipsHTML('type', Object.entries(MEDICAL_TYPES).map(([k, t]) => [k, t.icon + ' ' + t.label]), e.type)}</div>
+    body += `<div class="field"><span class="flabel">Type</span>${chipsHTML('type', Object.entries(MEDICAL_TYPES).map(([k, t]) => [k, t.label]), e.type)}</div>
       ${whenHTML}
       <div class="field"><span class="flabel">Intitulé (traitement, lait…)</span><input type="text" id="f-title" value="${esc(e.title || '')}" placeholder="ex. Zithromax, Nidal 3"></div>
       <div class="field"><span class="flabel">Professionnel</span><input type="text" id="f-pro" list="dl-pro" value="${esc(e.pro || '')}" placeholder="ex. Pneumologue"></div>
@@ -390,9 +413,9 @@ function openEntryForm(entry, preset = {}) {
       ${datalist('dl-pro', S.entries.map(x => x.pro))}`;
   }
   body += `<div class="field"><span class="flabel">${e.kind === 'medical' ? 'Compte-rendu / consignes' : 'Note'}</span><textarea id="f-note" placeholder="Ce qui s'est passé, contexte…">${esc(e.note || '')}</textarea></div>`;
-  if (e.kind === 'event') body += `<div class="field"><span class="flabel">Photo</span><input type="file" id="f-photo" accept="image/*">${e.photo ? `<div><img src="${e.photo}" style="max-width:140px;border-radius:8px;margin-top:6px"><br><button type="button" class="btn" id="f-delphoto">Retirer la photo</button></div>` : ''}</div>`;
+  if (e.kind === 'event') body += `<div class="field"><span class="flabel">Photo</span><input type="file" id="f-photo" accept="image/*">${e.photo ? `<div class="photoPrev"><img src="${e.photo}" alt="Photo jointe"><button type="button" class="btn" id="f-delphoto">Retirer la photo</button></div>` : ''}</div>`;
   body += `<button class="btn primary block" id="f-save2">Enregistrer</button>`;
-  if (!isNew) body += `<div style="height:10px"></div><button class="btn danger block" id="f-del">Supprimer</button>`;
+  if (!isNew) body += `<div class="gap"></div><button class="btn danger block" id="f-del">Supprimer</button>`;
 
   const doSave = async () => {
     const sh = $('#sheet');
@@ -432,7 +455,7 @@ function openEntryForm(entry, preset = {}) {
     S.settings.currentChild = out.childId;
     await save(); closeSheet(); toast('Enregistré'); render();
   };
-  openSheet(`${isNew ? 'Nouveau' : 'Modifier'} · ${kindTitle}`, body, doSave, sh => {
+  openSheet(isNew ? { event: 'Nouvel événement', period: 'Nouvelle période', medical: 'Nouveau suivi médical' }[e.kind] : `Modifier · ${kindTitle}`, body, doSave, sh => {
     bindChips(sh);
     $('#f-save2').onclick = doSave;
     const del = $('#f-del');
@@ -536,12 +559,12 @@ function renderSummary(v) {
   const ch = H - padB - 8, unit = ch / maxV;
   const lanes = [...new Set(periods.map(p => p.type))];
   let svg = `<svg class="sumChart" viewBox="0 0 ${W} ${H + lanes.length * 11}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,sans-serif">`;
-  for (let g = 0; g <= maxV; g += Math.ceil(maxV / 4)) { const yy = 8 + ch - g * unit; svg += `<line x1="${padL}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#eee"/><text x="${padL - 4}" y="${yy + 4}" font-size="10" text-anchor="end" fill="#888">${g}</text>`; }
+  for (let g = 0; g <= maxV; g += Math.ceil(maxV / 4)) { const yy = 8 + ch - g * unit; svg += `<line x1="${padL}" x2="${W}" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-opacity=".12"/><text x="${padL - 4}" y="${yy + 4}" font-size="10" text-anchor="end" fill="currentColor" fill-opacity=".55">${g}</text>`; }
   perDay.forEach((r, i) => {
     let yy = 8 + ch; const x = padL + i * cw + cw * 0.15;
     r.forEach((n, j) => { if (!n) return; const h = n * unit; yy -= h; svg += `<rect x="${x}" y="${yy}" width="${cw * 0.7}" height="${h}" fill="${EVENT_TYPES[types[j]].color}" rx="2"/>`; });
     const step = nDays > 21 ? 7 : nDays > 10 ? 2 : 1;
-    if (i % step === 0) svg += `<text x="${x + cw * 0.35}" y="${H - padB + 20}" font-size="10" text-anchor="middle" fill="#666">${fmtShort(days[i])}</text>`;
+    if (i % step === 0) svg += `<text x="${x + cw * 0.35}" y="${H - padB + 20}" font-size="10" text-anchor="middle" fill="currentColor" fill-opacity=".65">${fmtShort(days[i])}</text>`;
   });
   periods.forEach(p => {
     const k = lanes.indexOf(p.type);
@@ -609,19 +632,19 @@ function renderSummary(v) {
 function renderSettings(v) {
   const last = S.settings.lastBackup ? new Date(S.settings.lastBackup).toLocaleDateString('fr-FR') : 'jamais';
   v.innerHTML = `<h2>Enfants</h2>
-    <div class="card">${S.children.map(c => `<div class="entry" data-child="${c.id}"><div class="chip" style="background:${c.color}"></div><div class="body"><div class="t">${esc(c.name)}</div><div class="d">${c.birth ? esc(ageText(c.birth)) : ''} · ${entriesOf(c.id).length} saisies</div></div></div>`).join('')}
-      <button class="btn block" id="st-addchild" style="margin-top:8px">Ajouter un enfant</button></div>
+    <div class="card">${S.children.map(c => `<div class="entry" data-child="${c.id}"><div class="chip dotw" style="--c:${c.color}"></div><div class="body"><div class="t">${esc(c.name)}</div><div class="d">${[c.birth ? esc(ageText(c.birth)) : '', `${entriesOf(c.id).length} saisies`].filter(Boolean).join(' · ')}</div></div></div>`).join('')}
+      <button class="btn block" id="st-addchild" style="margin:8px 0 14px">Ajouter un enfant</button></div>
     <h2>Sauvegarde</h2>
     <div class="card"><p class="muted">Les données sont uniquement sur ce téléphone. Dernière sauvegarde : <b>${last}</b>. Rangez le fichier dans iCloud Drive (Fichiers) ou envoyez-le vous par mail.</p>
       <button class="btn primary block" id="st-export">Sauvegarder (exporter un fichier)</button>
-      <div style="height:8px"></div>
-      <label class="btn block" style="display:block;text-align:center">Restaurer depuis un fichier<input type="file" id="st-import" accept="application/json,.json" class="hidden"></label></div>
+      <div class="gap"></div>
+      <label class="btn block">Restaurer depuis un fichier<input type="file" id="st-import" accept="application/json,.json" class="hidden"></label></div>
     <h2>Importer des notes</h2>
     <div class="card"><p class="muted">Ajoute les saisies d'un fichier de notes (par exemple vos notes papier converties) au profil choisi. Les dates de fin de période marquées « à préciser » sont estimées.</p>
       <div class="field">${chipsHTML('histChild', S.children.map(c => [c.id, c.name]), S.children.length === 1 ? S.children[0].id : null)}</div>
-      <label class="btn block" style="display:block;text-align:center">Choisir le fichier de notes<input type="file" id="st-hist" accept="application/json,.json" class="hidden"></label></div>
+      <label class="btn block">Choisir le fichier de notes<input type="file" id="st-hist" accept="application/json,.json" class="hidden"></label></div>
     <h2>À propos</h2>
-    <div class="card muted">Suivi Santé V1 · aucune donnée envoyée sur Internet.${installHint()}</div>`;
+    <div class="card"><p class="muted">Suivi Santé V1 · aucune donnée envoyée sur Internet.</p>${installHint()}</div>`;
   bindChips(v);
   $$('[data-child]', v).forEach(el => el.onclick = () => openChildForm(child(el.dataset.child)));
   $('#st-addchild').onclick = () => openChildForm();
@@ -647,11 +670,11 @@ function openChildForm(c) {
   c = c ? { ...c } : { color: CHILD_COLORS[S.children.length % CHILD_COLORS.length] };
   const body = `<div class="field"><span class="flabel">Prénom</span><input type="text" id="c-name" value="${esc(c.name || '')}"></div>
     <div class="field"><span class="flabel">Date de naissance</span><input type="date" id="c-birth" value="${c.birth || ''}"></div>
-    <div class="field"><span class="flabel">Couleur</span>${chipsHTML('color', CHILD_COLORS.map(x => [x, '●']), c.color)}</div>
+    <div class="field"><span class="flabel">Couleur</span>${chipsHTML('color', CHILD_COLORS.map(x => [x, '']), c.color).replace('class="chips"', 'class="chips swatches"')}</div>
     <div class="field"><span class="flabel">Allergies ou intolérances connues</span><input type="text" id="c-all" value="${esc(c.allergies || '')}"></div>
     <div class="field"><span class="flabel">Traitements de fond</span><input type="text" id="c-trt" value="${esc(c.treatments || '')}"></div>
     <div class="field"><span class="flabel">Médecins et coordonnées</span><textarea id="c-docs" placeholder="Pédiatre : …&#10;Pneumologue : …">${esc(c.doctors || '')}</textarea></div>
-    ${isNew ? '' : `<h3>Taille et poids</h3><div class="card">${entriesOf(c.id).filter(e => e.height || e.weight).sort((a, b) => b.date.localeCompare(a.date)).map(e => `<div>${fmtShort(e.date)} · ${e.height ? e.height + ' cm' : ''} ${e.weight ? String(e.weight).replace('.', ',') + ' kg' : ''}</div>`).join('') || '<span class="muted">Ajoutez une saisie Médical › Taille / poids.</span>'}</div>
+    ${isNew ? '' : `<h3>Taille et poids</h3><div class="card" style="padding:12px 16px">${entriesOf(c.id).filter(e => e.height || e.weight).sort((a, b) => b.date.localeCompare(a.date)).map(e => `<div>${fmtShort(e.date)} · ${e.height ? e.height + ' cm' : ''} ${e.weight ? String(e.weight).replace('.', ',') + ' kg' : ''}</div>`).join('') || '<span class="muted">Ajoutez une saisie Médical › Taille / poids.</span>'}</div>
       <button class="btn danger block" id="c-del">Supprimer ce profil et ses saisies</button>`}`;
   openSheet(isNew ? 'Nouvel enfant' : c.name, body, async () => {
     const sh = $('#sheet');
@@ -662,7 +685,7 @@ function openChildForm(c) {
     await save(); closeSheet(); render();
   }, sh => {
     bindChips(sh);
-    $$('[data-chips="color"] button', sh).forEach(b => b.style.color = b.dataset.v);
+    $$('[data-chips="color"] button', sh).forEach(b => { b.style.setProperty('--c', b.dataset.v); b.setAttribute('aria-label', 'Couleur'); });
     const d = $('#c-del'); if (d) d.onclick = async () => {
       if (!confirm(`Supprimer ${c.name} et ses ${entriesOf(c.id).length} saisies ? Pensez à sauvegarder avant.`)) return;
       S.children = S.children.filter(x => x.id !== c.id); S.entries = S.entries.filter(e => e.childId !== c.id);
