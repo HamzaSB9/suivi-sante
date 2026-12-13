@@ -34,7 +34,7 @@ input, select, textarea { font: inherit; font-size: 17px; color: var(--ink); car
 a { color: var(--accent-text); text-underline-offset: 3px; }
 :focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
 .hidden { display: none !important; }
-.ic { width: 1em; height: 1em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.125em; }
+.ic { width: 1em; height: 1em; overflow: visible; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.125em; }
 
 /* Barre du haut : choix de l'enfant */
 #topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; background: var(--bar);
